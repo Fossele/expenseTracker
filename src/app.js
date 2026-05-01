@@ -14,8 +14,9 @@ app.use(express.json());
 
 
 import userRouter from './routes/user.route.js';
+import expenseRouter from './routes/exp.route.js';
 
 app.use('api/v1/users', userRouter);
-
+app.use('api/vi/expenses', expenseRouter);
 
 export default app;
