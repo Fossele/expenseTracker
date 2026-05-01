@@ -1,4 +1,6 @@
 import { User } from "../models/user.model.js";
+import createToken from "../utils/jwt.js";
+
 
 const registerUser = async (req, res) => {
     try {
@@ -9,7 +11,17 @@ const registerUser = async (req, res) => {
     const existing = await User.findOne({email: email.toLowerCase()});
     if(existing) return  res.status(400).json({message: 'User already exists!'});
     
-    const user = await User.create({username: username.toLowerCase(), email: email.toLowerCase(), password})
+    const user = await User.create({username: username.toLowerCase(), email: email.toLowerCase(), password});
+    const token = createToken(user._id);
+
+     res.cookie('token', token, {
+      httpOnly: true,
+      sameSites: 'strict',
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+     });
+
+
     res.status(201).json({message: 'User successfully created!', user: {id: user._id, username: user.username}});    
     } catch (error) {
         res.status(500).json({message: 'Internal server error', error});
